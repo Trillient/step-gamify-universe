@@ -21,6 +21,7 @@ import SummaryStats from "./SummaryStats";
 import StepEntry from "./StepEntry";
 import MyProgress from "./MyProgress";
 import Leaderboard from "./Leaderboard";
+import EveryoneWeeks from "./EveryoneWeeks";
 import DisplayName from "./DisplayName";
 import JourneyCard from "./JourneyCard";
 import StatsHero from "./StatsHero";
@@ -141,6 +142,7 @@ const Dashboard = () => {
               <StepEntry challenge={c} entries={entries} autosave={autosave} chosen={chosen} onSelect={selectWeek} />
               <JourneyCard challenge={c} entries={entries.data?.entries} autosave={autosave} />
               <Leaderboard challenge={c} board={board} />
+              <EveryoneWeeks challenge={c} board={board.data} />
             </div>
           )}
 
