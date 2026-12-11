@@ -12,10 +12,10 @@ const verify: TokenVerifier = async (t) => {
   return { uid: m[1], name: decodeURIComponent(m[2]) };
 };
 
-function setup(isoNow: string) {
+function setup(isoNow: string, reveal?: { on: boolean }) {
   const clock = { now: new Date(isoNow) };
   const store = new Store(openDb(":memory:"));
-  const app = createApp({ store, verify, timeZone: TZ, now: () => clock.now });
+  const app = createApp({ store, verify, timeZone: TZ, now: () => clock.now, revealed: reveal && (() => reveal.on) });
   const call = (path: string, init: RequestInit & { as?: string } = {}) =>
     request(path, init) as Promise<Omit<Response, "json"> & { json(): Promise<any> }>;
   const request = (path: string, init: RequestInit & { as?: string } = {}) => {
@@ -239,6 +239,30 @@ describe("leaderboard privacy", () => {
     expect(res.rows).toHaveLength(1);
     expect(res.rows[0].weeks).toEqual({ "5": 5000, "6": 900, "10": 7000 });
     expect(res.rows[0].total).toBe(12900);
+  });
+
+  it("keeps others hidden and entries open after the end until the reveal", async () => {
+    const reveal = { on: false };
+    const t = setup(at("2026-12-10"), reveal);
+    await t.put("b", 10, 7000);
+
+    t.clock.now = new Date(at("2026-12-22"));
+    expect((await t.put("a", 12, 4000)).status).toBe(200);
+    const blind = await t.board("a");
+    expect(blind.phase).toBe("final-weeks");
+    expect(blind.othersHidden).toBe(true);
+    expect(blind.rows.map((r: any) => r.isMe)).toEqual([true]);
+    const ch = await (await t.call("/api/challenge")).json();
+    expect(ch.phase).toBe("final-weeks");
+
+    reveal.on = true;
+    const open = await t.board("a");
+    expect(open.phase).toBe("ended");
+    expect(open.othersHidden).toBe(false);
+    expect(open.rows).toHaveLength(2);
+    const late = await t.put("a", 12, 5000);
+    expect(late.status).toBe(409);
+    expect((await late.json()).error).toBe("the challenge has ended");
   });
 
   it("requires authentication", async () => {

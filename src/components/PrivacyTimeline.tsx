@@ -25,7 +25,7 @@ const PrivacyTimeline = () => {
     },
     {
       when: `From ${fmtDay(revealDay)}`,
-      what: "Final standings are revealed to everyone.",
+      what: "Late steps can still go in, still hidden. Final standings are revealed to everyone once the results are opened.",
       swatch: "bg-foreground/70",
     },
   ];

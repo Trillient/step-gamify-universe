@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
@@ -21,8 +21,16 @@ const staticDir = resolve(process.env.STATIC_DIR ?? "./dist");
 const staticRoot = relative(process.cwd(), staticDir) || ".";
 const timeZone = process.env.CHALLENGE_TZ ?? DEFAULT_TIME_ZONE;
 
+// Touch this file next to the database to reveal the final standings and close entries.
+const revealFlag = join(dirname(resolve(dbPath)), "revealed");
+
 const db = openDb(dbPath);
-const api = createApp({ store: new Store(db), verify: firebaseVerifier(projectId), timeZone });
+const api = createApp({
+  store: new Store(db),
+  verify: firebaseVerifier(projectId),
+  timeZone,
+  revealed: () => existsSync(revealFlag),
+});
 
 const root = new Hono();
 root.route("/", api);

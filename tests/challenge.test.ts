@@ -58,6 +58,8 @@ describe("phases and privacy windows", () => {
     expect(othersHidden("2026-11-26")).toBe(true);
     expect(othersHidden("2026-12-20")).toBe(true);
     expect(othersHidden("2026-12-21")).toBe(false);
+    expect(othersHidden("2026-12-21", false)).toBe(true);
+    expect(phaseFor("2026-12-21", false)).toBe("final-weeks");
   });
 
   it("applies the public threshold at exactly 1000", () => {
@@ -72,6 +74,7 @@ describe("submission window", () => {
     expect(canSubmitWeek(2, "2026-10-08")).toBe(true);
     expect(canSubmitWeek(1, "2026-12-20")).toBe(true);
     expect(canSubmitWeek(1, "2026-12-21")).toBe(false);
+    expect(canSubmitWeek(12, "2027-01-05", false)).toBe(true);
     expect(canSubmitWeek(0, "2026-10-10")).toBe(false);
     expect(canSubmitWeek(13, "2026-12-20")).toBe(false);
   });

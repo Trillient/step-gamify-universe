@@ -16,7 +16,7 @@ const howItWorks = [
   ],
   [
     "Log one total a week",
-    `Any time after a week starts, until ${fmtDay(CHALLENGE_END)}. A rest week counts too: enter 0.`,
+    `Any time after a week starts, until the results are revealed after ${fmtDay(CHALLENGE_END)}. A rest week counts too: enter 0.`,
   ],
   ["Race for the top", "Your total, your best week and where you sit on the leaderboard."],
 ] as const;

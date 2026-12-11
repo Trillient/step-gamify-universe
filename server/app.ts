@@ -26,6 +26,8 @@ export interface AppDeps {
   timeZone: string;
   /** Injectable for tests. */
   now?: () => Date;
+  /** False keeps the final weeks hidden and entries open after the end date. Defaults to revealed. */
+  revealed?: () => boolean;
 }
 
 type Env = { Variables: { user: { uid: string; displayName: string } } };
@@ -46,6 +48,7 @@ function publicId(uid: string, salt: string): string {
 export function createApp(deps: AppDeps) {
   const { store, verify, timeZone } = deps;
   const now = deps.now ?? (() => new Date());
+  const isRevealed = () => deps.revealed?.() ?? true;
   const today = () => dateInZone(now(), timeZone);
   const idSalt = createHash("sha256").update(CHALLENGE_START).digest("hex");
 
@@ -86,7 +89,7 @@ export function createApp(deps: AppDeps) {
       maxWeeklySteps: MAX_WEEKLY_STEPS,
       timeZone,
       today: t,
-      phase: phaseFor(t),
+      phase: phaseFor(t, isRevealed()),
       currentWeek: currentWeek(t),
       periods: PERIODS,
     });
@@ -144,7 +147,7 @@ export function createApp(deps: AppDeps) {
       }
 
       const t = today();
-      if (!canSubmitWeek(week, t)) {
+      if (!canSubmitWeek(week, t, isRevealed())) {
         const msg =
           t > CHALLENGE_END ? "the challenge has ended" : "that week has not started yet";
         return c.json({ error: msg }, 409);
@@ -165,7 +168,8 @@ export function createApp(deps: AppDeps) {
   app.get("/api/leaderboard", requireAuth, (c) => {
     const me = c.get("user");
     const t = today();
-    const hidden = othersHidden(t);
+    const revealed = isRevealed();
+    const hidden = othersHidden(t, revealed);
 
     const participants = new Map<
       string,
@@ -203,7 +207,7 @@ export function createApp(deps: AppDeps) {
       }))
       .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
-    return c.json({ phase: phaseFor(t), othersHidden: hidden, publicMinSteps: PUBLIC_MIN_STEPS, rows });
+    return c.json({ phase: phaseFor(t, revealed), othersHidden: hidden, publicMinSteps: PUBLIC_MIN_STEPS, rows });
   });
 
   app.notFound((c) =>

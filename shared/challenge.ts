@@ -77,22 +77,26 @@ export function currentWeek(today: string): number | null {
   return p ? p.week : null;
 }
 
-export function phaseFor(today: string): Phase {
+/**
+ * After the end date the final weeks stay blind until the organiser reveals the
+ * results (`revealed`), so late entries can still come in unseen.
+ */
+export function phaseFor(today: string, revealed = true): Phase {
   if (today < CHALLENGE_START) return "upcoming";
-  if (today > CHALLENGE_END) return "ended";
+  if (today > CHALLENGE_END) return revealed ? "ended" : "final-weeks";
   if (today >= FINAL_WEEKS_START) return "final-weeks";
   return "open";
 }
 
-/** Entries may be written once their week has started, until the end date. */
-export function canSubmitWeek(week: number, today: string): boolean {
+/** Entries may be written once their week has started, until the results are revealed. */
+export function canSubmitWeek(week: number, today: string, revealed = true): boolean {
   const p = getPeriod(week);
-  return !!p && today >= p.start && today <= CHALLENGE_END;
+  return !!p && today >= p.start && (today <= CHALLENGE_END || !revealed);
 }
 
 /** True while other participants' data must not be returned at all. */
-export function othersHidden(today: string): boolean {
-  const phase = phaseFor(today);
+export function othersHidden(today: string, revealed = true): boolean {
+  const phase = phaseFor(today, revealed);
   return phase === "upcoming" || phase === "final-weeks";
 }
 

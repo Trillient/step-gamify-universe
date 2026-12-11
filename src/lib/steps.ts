@@ -136,6 +136,13 @@ export function phaseCopy(
       };
     }
     case "final-weeks": {
+      if (c.today > c.end) {
+        return {
+          title: "Finished: waiting for the reveal",
+          body: `The challenge finished on ${fmt(c.end)}. You can still log any steps you missed. The final standings appear once the results are revealed.`,
+          privacy: "Other walkers hidden until the reveal",
+        };
+      }
       const daysLeft = daysBetween(c.today, c.end) + 1;
       return {
         title: `Week ${c.currentWeek} of ${c.periods.length}: the final stretch`,
